@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Departments | KBTCOE — askKBT{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+    <div class="container">
+        <span class="hero-badge mb-2">11 Academic Departments</span>
+        <h1 class="fw-bold mb-2">Departments at KBTCOE</h1>
+        <p class="mb-0">Verified department details, Heads of Departments, programmes, and official links from kbtcoe.org.</p>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            {% for dept in departments %}
+            <div id="{{ dept.slug }}" class="col-md-6 col-lg-4">
+                <div class="portal-card d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                        <div class="icon-tile"><i class="fas {{ dept.icon }}"></i></div>
+                        {% if dept.nba %}<span class="badge badge-nba">NBA Accredited</span>{% endif %}
+                    </div>
+                    <h5 class="fw-bold">{{ dept.name }}</h5>
+                    <p class="text-muted small flex-grow-1">{{ dept.description }}</p>
+
+                    <div class="bg-subtle-blue rounded-3 p-2 px-3 small mb-3">
+                        <div><strong>HOD:</strong> {{ dept.hod }}</div>
+                        {% if dept.email %}
+                        <div><strong>Email:</strong> <a href="mailto:{{ dept.email }}">{{ dept.email }}</a></div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-1 mb-3">
+                        {% for prog in dept.programmes %}
+                        <span class="badge badge-soft-blue">{{ prog }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <a href="{{ dept.url }}" target="_blank" rel="noopener" class="small fw-semibold text-decoration-none">Official Page ↗</a>
+                        <a href="/ask?mode=department&q={{ ('Tell me about ' ~ dept.name ~ ' department and its HOD') | urlencode }}" class="btn btn-sm btn-navy">
+                            <i class="fas fa-robot me-1"></i>Ask Assistant
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | askKBT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css', v='2.2') }}" rel="stylesheet">
+</head>
+<body class="bg-light min-vh-100">
+    <nav class="navbar navbar-dark admin-navbar sticky-top">
+        <div class="container-fluid px-lg-4">
+            <span class="navbar-brand d-flex align-items-center gap-2">
+                <span class="brand-mark"><i class="fas fa-shield-halved"></i></span>
+                <span>askKBT Admin Dashboard</span>
+            </span>
+            <div class="d-flex align-items-center gap-2">
+                <form method="POST" action="{{ url_for('admin.rebuild_index') }}" class="m-0">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="btn btn-outline-info btn-sm">
+                        <i class="fas fa-rotate me-1"></i>Rebuild Vector DB
+                    </button>
+                </form>
+                <a href="/" class="btn btn-outline-light btn-sm">View Site</a>
+                <form method="POST" action="{{ url_for('admin.logout') }}" class="m-0">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="btn btn-danger btn-sm">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid px-lg-4 py-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for cat, msg in messages %}
+            <div class="alert alert-{{ cat }} alert-dismissible fade show small" role="alert">
+                {{ msg }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- Top Stats -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="admin-stat-card">
+                    <div class="text-muted small">Knowledge Docs</div>
+                    <div class="fs-4 fw-bold text-primary">{{ stats.docs }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="admin-stat-card">
+                    <div class="text-muted small">Vector Chunks</div>
+                    <div class="fs-4 fw-bold text-primary">{{ stats.chunks }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="admin-stat-card">
+                    <div class="text-muted small">Total Chats</div>
+                    <div class="fs-4 fw-bold text-success">{{ stats.total_chats }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="admin-stat-card">
+                    <div class="text-muted small">Last 7 Days</div>
+                    <div class="fs-4 fw-bold text-success">{{ stats.chats_7d }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="admin-stat-card">
+                    <div class="text-muted small">Avg Latency</div>
+                    <div class="fs-4 fw-bold">{{ stats.avg_rt_ms }} ms</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="admin-stat-card">
+                    <div class="text-muted small">LLM / Vector</div>
+                    <div class="small fw-bold text-truncate">{{ stats.llm_provider }}</div>
+                    <div class="text-muted" style="font-size:0.7rem;">{{ stats.vector.embedding_mode }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs mb-3" role="tablist">
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#knowledge-tab" type="button"><i class="fas fa-database me-1"></i>Knowledge Base ({{ docs|length }})</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#notices-tab" type="button"><i class="fas fa-bullhorn me-1"></i>Notices ({{ notices|length }})</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pdfs-tab" type="button"><i class="fas fa-file-pdf me-1"></i>Admin PDFs ({{ pdfs|length }})</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#analytics-tab" type="button"><i class="fas fa-chart-bar me-1"></i>Analytics &amp; Chats</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#enquiries-tab" type="button"><i class="fas fa-envelope me-1"></i>Enquiries ({{ enquiries|length }})</button></li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- Knowledge Tab -->
+            <div class="tab-pane fade show active" id="knowledge-tab">
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="portal-card">
+                            <h5 class="fw-bold mb-3">Add College Knowledge</h5>
+                            <form method="POST" action="{{ url_for('admin.add_document') }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold">Title</label>
+                                    <input name="title" type="text" class="form-control form-control-sm" required>
+                                </div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold">Category</label>
+                                        <select name="category" class="form-select form-select-sm">
+                                            <option value="about">about</option>
+                                            <option value="department">department</option>
+                                            <option value="programme">programme</option>
+                                            <option value="admission">admission</option>
+                                            <option value="placement">placement</option>
+                                            <option value="facility">facility</option>
+                                            <option value="activity">activity</option>
+                                            <option value="exam">exam</option>
+                                            <option value="notice">notice</option>
+                                            <option value="contact">contact</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold">Status</label>
+                                        <select name="verification_status" class="form-select form-select-sm">
+                                            <option value="verified">verified</option>
+                                            <option value="needs_verification">needs_verification</option>
+                                            <option value="outdated">outdated</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold">Department (optional)</label>
+                                    <input name="department" type="text" class="form-control form-control-sm">
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold">Official Source URL</label>
+                                    <input name="source_url" type="url" class="form-control form-control-sm" placeholder="https://kbtcoe.org/...">
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold">Content</label>
+                                    <textarea name="content" rows="5" class="form-control form-control-sm" required></textarea>
+                                </div>
+                                <div class="form-check mb-3">
+                                    <input id="doc-current" name="is_current" type="checkbox" class="form-check-input" checked>
+                                    <label for="doc-current" class="form-check-label small">Current / active in RAG</label>
+                                </div>
+                                <button type="submit" class="btn btn-navy btn-sm w-100">Add &amp; Index</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-lg-8">
+                        <div class="portal-card">
+                            <h5 class="fw-bold mb-3">Indexed Documents</h5>
+                            <div class="table-responsive" style="max-height:520px;">
+                                <table class="table table-sm table-hover align-middle small">
+                                    <thead class="table-light sticky-top">
+                                        <tr>
+                                            <th>Title</th>
+                                            <th>Category</th>
+                                            <th>Status</th>
+                                            <th>Current</th>
+                                            <th class="text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for doc in docs %}
+                                        <tr>
+                                            <td>
+                                                <div class="fw-semibold">{{ doc.title }}</div>
+                                                {% if doc.source_url %}<a href="{{ doc.source_url }}" target="_blank" rel="noopener" class="text-muted" style="font-size:0.72rem;">{{ doc.source_url }}</a>{% endif %}
+                                            </td>
+                                            <td><span class="badge badge-soft-blue">{{ doc.category }}</span></td>
+                                            <td><span class="badge bg-light text-dark border">{{ doc.verification_status }}</span></td>
+                                            <td>{% if doc.is_current %}<span class="text-success fw-semibold">Yes</span>{% else %}<span class="text-muted">No</span>{% endif %}</td>
+                                            <td class="text-end">
+                                                <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" data-bs-toggle="modal" data-bs-target="#editDoc{{ doc.id }}">Edit</button>
+                                                <form method="POST" action="{{ url_for('admin.delete_document', doc_id=doc.id) }}" class="d-inline" onsubmit="return confirm('Delete this document?');">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2">Del</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                        <!-- Edit Modal -->
+                                        <div class="modal fade" id="editDoc{{ doc.id }}" tabindex="-1">
+                                            <div class="modal-dialog modal-lg">
+                                                <form method="POST" action="{{ url_for('admin.edit_document', doc_id=doc.id) }}" class="modal-content">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title fw-bold">Edit Document</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <div class="mb-2"><label class="form-label small fw-semibold">Title</label><input name="title" value="{{ doc.title }}" class="form-control form-control-sm" required></div>
+                                                        <div class="row g-2 mb-2">
+                                                            <div class="col-4"><label class="form-label small fw-semibold">Category</label><input name="category" value="{{ doc.category }}" class="form-control form-control-sm"></div>
+                                                            <div class="col-4"><label class="form-label small fw-semibold">Department</label><input name="department" value="{{ doc.department or '' }}" class="form-control form-control-sm"></div>
+                                                            <div class="col-4"><label class="form-label small fw-semibold">Verification</label>
+                                                                <select name="verification_status" class="form-select form-select-sm">
+                                                                    <option value="verified" {% if doc.verification_status=='verified' %}selected{% endif %}>verified</option>
+                                                                    <option value="needs_verification" {% if doc.verification_status=='needs_verification' %}selected{% endif %}>needs_verification</option>
+                                                                    <option value="outdated" {% if doc.verification_status=='outdated' %}selected{% endif %}>outdated</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                        <div class="mb-2"><label class="form-label small fw-semibold">Source URL</label><input name="source_url" value="{{ doc.source_url or '' }}" class="form-control form-control-sm"></div>
+                                                        <div class="mb-2"><label class="form-label small fw-semibold">Content</label><textarea name="content" rows="7" class="form-control form-control-sm">{{ doc.content }}</textarea></div>
+                                                        <div class="form-check"><input name="is_current" type="checkbox" class="form-check-input" {% if doc.is_current %}checked{% endif %}><label class="form-check-label small">Current / active in RAG</label></div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                                                        <button type="submit" class="btn btn-navy btn-sm">Save &amp; Re-index</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notices Tab -->
+            <div class="tab-pane fade" id="notices-tab">
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="portal-card">
+                            <h5 class="fw-bold mb-3">Publish Notice</h5>
+                            <form method="POST" action="{{ url_for('admin.add_notice') }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <div class="mb-2"><label class="form-label small fw-semibold">Title</label><input name="title" class="form-control form-control-sm" required></div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6"><label class="form-label small fw-semibold">Category</label>
+                                        <select name="category" class="form-select form-select-sm">
+                                            <option>Announcement</option><option>Admission</option><option>Exam</option><option>Event</option><option>Placement</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-6"><label class="form-label small fw-semibold">Date Label</label><input name="published_label" class="form-control form-control-sm" placeholder="e.g. Dec 2026"></div>
+                                </div>
+                                <div class="mb-2"><label class="form-label small fw-semibold">Official URL</label><input name="source_url" type="url" class="form-control form-control-sm"></div>
+                                <div class="mb-2"><label class="form-label small fw-semibold">Summary</label><textarea name="summary" rows="3" class="form-control form-control-sm" required></textarea></div>
+                                <div class="form-check mb-3"><input name="is_current" type="checkbox" class="form-check-input" checked><label class="form-check-label small">Show as Current Notice</label></div>
+                                <button type="submit" class="btn btn-navy btn-sm w-100">Publish Notice</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-lg-8">
+                        <div class="portal-card">
+                            <h5 class="fw-bold mb-3">All Notices</h5>
+                            <div class="table-responsive">
+                                <table class="table table-sm align-middle small">
+                                    <thead class="table-light"><tr><th>Title</th><th>Category</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                                    <tbody>
+                                        {% for n in notices %}
+                                        <tr>
+                                            <td><div class="fw-semibold">{{ n.title }}</div><div class="text-muted">{{ n.summary }}</div></td>
+                                            <td><span class="badge badge-soft-blue">{{ n.category }}</span></td>
+                                            <td>{% if n.is_current %}<span class="badge bg-success-subtle text-success-emphasis">Current</span>{% else %}<span class="badge bg-secondary-subtle text-secondary-emphasis">Archived</span>{% endif %}</td>
+                                            <td class="text-end text-nowrap">
+                                                <form method="POST" action="{{ url_for('admin.toggle_notice', notice_id=n.id) }}" class="d-inline">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                                    <button class="btn btn-outline-secondary btn-sm py-0 px-2">Toggle</button>
+                                                </form>
+                                                <form method="POST" action="{{ url_for('admin.delete_notice', notice_id=n.id) }}" class="d-inline">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                                    <button class="btn btn-outline-danger btn-sm py-0 px-2">Del</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin PDFs Tab -->
+            <div class="tab-pane fade" id="pdfs-tab">
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="portal-card">
+                            <h5 class="fw-bold mb-3">Upload Official PDF</h5>
+                            <form method="POST" action="{{ url_for('admin.upload_pdf') }}" enctype="multipart/form-data">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <div class="mb-2"><label class="form-label small fw-semibold">PDF Title</label><input name="title" class="form-control form-control-sm" placeholder="e.g. Academic Calendar 2026-27"></div>
+                                <div class="mb-2"><label class="form-label small fw-semibold">Category</label>
+                                    <select name="category" class="form-select form-select-sm">
+                                        <option value="notice">notice</option><option value="admission">admission</option><option value="exam">exam</option><option value="department">department</option><option value="placement">placement</option><option value="general">general</option>
+                                    </select>
+                                </div>
+                                <div class="mb-2"><label class="form-label small fw-semibold">Source URL (optional)</label><input name="source_url" type="url" class="form-control form-control-sm"></div>
+                                <div class="mb-3"><label class="form-label small fw-semibold">PDF File</label><input name="file" type="file" accept=".pdf,application/pdf" class="form-control form-control-sm" required></div>
+                                <button type="submit" class="btn btn-navy btn-sm w-100"><i class="fas fa-upload me-1"></i>Upload &amp; Index</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-lg-8">
+                        <div class="portal-card">
+                            <h5 class="fw-bold mb-3">Uploaded Knowledge PDFs</h5>
+                            {% if pdfs %}
+                            <table class="table table-sm small">
+                                <thead><tr><th>Filename</th><th>Pages</th><th>Size</th></tr></thead>
+                                <tbody>
+                                    {% for p in pdfs %}
+                                    <tr><td>{{ p.original_name }}</td><td>{{ p.page_count }}</td><td>{{ (p.file_size / 1024)|round(1) }} KB</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                            {% else %}
+                            <div class="text-muted small">No admin PDFs uploaded yet.</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div class="tab-pane fade" id="analytics-tab">
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="portal-card mb-3">
+                            <h6 class="fw-bold mb-2">Chats by Intent</h6>
+                            {% for intent, count in intent_rows %}
+                            <div class="d-flex justify-content-between small border-bottom py-1">
+                                <span class="text-capitalize">{{ intent or 'unknown' }}</span>
+                                <span class="fw-bold">{{ count }}</span>
+                            </div>
+                            {% else %}<div class="small text-muted">No chat logs yet.</div>{% endfor %}
+                        </div>
+                        <div class="portal-card">
+                            <h6 class="fw-bold mb-2">Chats by Language</h6>
+                            {% for lang, count in lang_rows %}
+                            <div class="d-flex justify-content-between small border-bottom py-1">
+                                <span class="text-uppercase">{{ lang or 'en' }}</span>
+                                <span class="fw-bold">{{ count }}</span>
+                            </div>
+                            {% else %}<div class="small text-muted">No chat logs yet.</div>{% endfor %}
+                        </div>
+                    </div>
+                    <div class="col-lg-8">
+                        <div class="portal-card">
+                            <h6 class="fw-bold mb-3">Recent Conversations</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm small align-middle">
+                                    <thead class="table-light"><tr><th>Question</th><th>Intent</th><th>Lang</th><th>Latency</th><th>Engine</th></tr></thead>
+                                    <tbody>
+                                        {% for c in recent_chats %}
+                                        <tr>
+                                            <td class="text-truncate" style="max-width:280px;" title="{{ c.user_message }}">{{ c.user_message }}</td>
+                                            <td><span class="badge badge-soft-blue">{{ c.intent }}</span></td>
+                                            <td class="text-uppercase">{{ c.language }}</td>
+                                            <td>{{ c.response_time_ms }} ms</td>
+                                            <td class="text-muted">{{ c.llm_mode }}</td>
+                                        </tr>
+                                        {% else %}<tr><td colspan="5" class="text-muted">No conversations logged yet.</td></tr>{% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enquiries Tab -->
+            <div class="tab-pane fade" id="enquiries-tab">
+                <div class="portal-card">
+                    <h5 class="fw-bold mb-3">Contact Enquiries</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm small align-middle">
+                            <thead class="table-light"><tr><th>Name</th><th>Email</th><th>Subject</th><th>Message</th></tr></thead>
+                            <tbody>
+                                {% for e in enquiries %}
+                                <tr>
+                                    <td class="fw-semibold">{{ e.name }}</td>
+                                    <td><a href="mailto:{{ e.email }}">{{ e.email }}</a></td>
+                                    <td>{{ e.subject }}</td>
+                                    <td>{{ e.message }}</td>
+                                </tr>
+                                {% else %}<tr><td colspan="4" class="text-muted">No contact enquiries submitted yet.</td></tr>{% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Restore active tab from URL hash
+        if (window.location.hash) {
+            const btn = document.querySelector(`[data-bs-target="${window.location.hash}"]`);
+            if (btn) new bootstrap.Tab(btn).show();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Ask askKBT AI Workspace | KBTCOE, Nashik{% endblock %}
+
+{% block content %}
+<section class="ask-page-section">
+    <div class="container-fluid px-lg-4" style="max-width:1360px;">
+        <div class="ask-shell row g-0">
+            <!-- Left Sidebar: Modes, PDF Chat, Smart Search -->
+            <div class="col-lg-3 ask-sidebar">
+                <div class="pb-2 border-bottom border-white border-opacity-10">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="brand-mark" style="width:32px;height:32px;font-size:0.9rem;"><i class="fas fa-robot"></i></span>
+                        <div class="lh-1">
+                            <div class="fw-bold text-white" style="font-size:0.96rem;">askKBT AI</div>
+                            <small class="text-white-50" style="font-size:0.7rem;">
+                                {{ vector_stats.chunk_count }} chunks &middot; {{ active_llm_mode }}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="ask-sidebar-label">Assistant Modes</div>
+                    <div class="d-grid gap-1">
+                        <button type="button" class="mode-btn {% if initial_mode == 'general' %}active{% endif %}" data-mode="general">
+                            <i class="fas fa-comments fa-fw"></i> General Assistant
+                        </button>
+                        <button type="button" class="mode-btn {% if initial_mode == 'admission' %}active{% endif %}" data-mode="admission">
+                            <i class="fas fa-file-signature fa-fw"></i> Admission Assistant
+                        </button>
+                        <button type="button" class="mode-btn {% if initial_mode == 'department' %}active{% endif %}" data-mode="department">
+                            <i class="fas fa-building-columns fa-fw"></i> Department Assistant
+                        </button>
+                        <button type="button" class="mode-btn {% if initial_mode == 'placement' %}active{% endif %}" data-mode="placement">
+                            <i class="fas fa-briefcase fa-fw"></i> Placement Assistant
+                        </button>
+                        <button type="button" class="mode-btn {% if initial_mode == 'pdf' %}active{% endif %}" data-mode="pdf">
+                            <i class="fas fa-file-pdf fa-fw"></i> PDF Document Chat
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PDF Upload Panel -->
+                <div class="border-top border-white border-opacity-10 pt-3">
+                    <div class="ask-sidebar-label">Chat with a PDF</div>
+                    <form id="user-pdf-form" class="d-grid gap-2">
+                        <input id="user-pdf-input" type="file" accept=".pdf,application/pdf" class="form-control form-control-sm ask-file-input" required>
+                        <button type="submit" class="btn btn-gold btn-sm py-1">
+                            <i class="fas fa-upload me-1"></i> Upload &amp; Index PDF
+                        </button>
+                    </form>
+                    <div id="user-pdf-status" class="small mt-1" style="font-size:0.75rem;"></div>
+                    <div id="user-pdf-list" class="mt-1"></div>
+                </div>
+
+                <!-- Smart Semantic Search -->
+                <div class="border-top border-white border-opacity-10 pt-3">
+                    <div class="ask-sidebar-label">Smart Semantic Search</div>
+                    <div class="input-group input-group-sm">
+                        <input id="workspace-search-input" type="text" class="form-control ask-search-input" placeholder="Search knowledge...">
+                        <button id="workspace-search-btn" class="btn ask-search-btn" type="button" aria-label="Search">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <div id="workspace-search-results" class="mt-2"></div>
+                </div>
+            </div>
+
+            <!-- Main Chat Pane -->
+            <div class="col-lg-9 ask-chat-pane">
+                <div class="bg-white border-bottom px-3 py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span id="active-mode-badge" class="badge badge-soft-blue px-3 py-2" style="font-size:0.76rem;">
+                            {% if initial_mode == 'admission' %}Admission Assistant
+                            {% elif initial_mode == 'department' %}Department Assistant
+                            {% elif initial_mode == 'placement' %}Placement Assistant
+                            {% elif initial_mode == 'pdf' %}PDF Chat Assistant
+                            {% else %}General Assistant{% endif %}
+                        </span>
+                        <span class="text-muted d-none d-md-inline" style="font-size:0.76rem;">
+                            <i class="fas fa-check-circle text-success me-1"></i>Source citations &amp; memory active
+                        </span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <select id="ask-lang-select" class="form-select form-select-sm" style="width:auto;font-size:0.78rem;" title="Response language">
+                            <option value="auto">Auto Language</option>
+                            <option value="en">English</option>
+                            <option value="mr">मराठी (Marathi)</option>
+                            <option value="hi">हिंदी (Hindi)</option>
+                        </select>
+                        <button id="clear-chat-btn" type="button" class="btn btn-outline-secondary btn-sm text-nowrap" style="font-size:0.78rem;" title="Clear conversation">
+                            <i class="fas fa-rotate-right me-1"></i>New Chat
+                        </button>
+                    </div>
+                </div>
+
+                {% if active_llm_mode == 'local-rag' %}
+                <div class="ask-rag-notice">
+                    <i class="fas fa-circle-info me-1"></i>
+                    <strong>Local RAG Mode:</strong> Retrieving grounded facts directly from KBTCOE's vector DB. Set <code>GEMINI_API_KEY</code> or <code>OPENAI_API_KEY</code> in <code>.env</code> for full generative EN/MR/HI replies.
+                </div>
+                {% endif %}
+
+                <div id="ask-messages" class="ask-messages" data-initial-mode="{{ initial_mode }}" data-initial-query="{{ initial_query }}">
+                    <div class="msg-bubble bot">
+                        Welcome to <strong>askKBT</strong> — your intelligent RAG-powered assistant for <strong>KBTCOE, Nashik</strong>!
+                        <br>I remember follow-up questions in this conversation, cite official <code>kbtcoe.org</code> sources, and support <strong>English / मराठी / हिंदी</strong>, voice input, read-aloud, and PDF document Q&amp;A.
+                    </div>
+                </div>
+
+                <div class="bg-white border-top px-3 py-2">
+                    <div id="ask-suggestions" class="d-flex flex-wrap gap-1 mb-2">
+                        {% for q in suggestions %}
+                        <button type="button" class="suggestion-pill py-1 px-2" style="font-size:0.73rem;">{{ q }}</button>
+                        {% endfor %}
+                    </div>
+                    <form id="ask-form" class="d-flex align-items-center gap-2">
+                        <button id="ask-mic-btn" type="button" class="btn btn-outline-secondary btn-sm mic-btn flex-shrink-0" style="width:36px;height:36px;" title="Ask by voice" aria-label="Voice input">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                        <input id="ask-input" type="text" class="form-control form-control-sm" style="height:36px;font-size:0.86rem;" placeholder="Ask about KBTCOE departments, admissions, placements, fees, facilities..." autocomplete="off" required>
+                        <button type="submit" class="btn btn-navy ask-send-btn" style="height:36px;">
+                            <i class="fas fa-paper-plane"></i>
+                            <span>Send</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

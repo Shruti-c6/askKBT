@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+
+{% block title %}askKBT | MVPS's KBTCOE, Nashik — AI College Assistant &amp; Portal{% endblock %}
+
+{% block content %}
+<!-- Hero Portal Section -->
+<section class="hero-portal">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="hero-badge mb-3">
+                    <i class="fas fa-sparkles text-warning"></i>
+                    Autonomous Institute &middot; NAAC A++ (2nd Cycle) &middot; Est. 1999
+                </span>
+                <h1 class="hero-title mb-3">
+                    Your Intelligent Guide to <span class="hero-accent">KBTCOE, Nashik</span>
+                </h1>
+                <p class="hero-subtitle mb-4">
+                    Maratha Vidya Prasarak Samaj's Karmaveer Adv. Baburao Ganpatrao Thakare College of Engineering.
+                    Explore verified departments, programmes, admissions, placements, and facilities — or ask <strong>askKBT</strong> AI in English, Marathi, or Hindi.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="/ask" class="btn btn-gold btn-lg px-4">
+                        <i class="fas fa-robot me-2"></i>Ask askKBT AI
+                    </a>
+                    <a href="/departments" class="btn btn-hero-outline btn-lg px-4">
+                        Explore Departments
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="hero-search-card">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <h5 class="fw-bold mb-0"><i class="fas fa-magnifying-glass text-primary me-2"></i>Smart College Search</h5>
+                        <span class="badge badge-nba">RAG Vector DB</span>
+                    </div>
+                    <p class="text-muted small mb-3">Search verified KBTCOE knowledge or jump straight into AI chat.</p>
+                    <form id="hero-search-form" class="input-group mb-3">
+                        <input id="hero-search-input" type="text" class="form-control" placeholder="e.g. AI&DS HOD, hostel, B.Tech eligibility..." required>
+                        <button class="btn btn-navy px-3" type="submit">Search</button>
+                    </form>
+                    <div id="hero-search-results" class="d-none mb-3"></div>
+                    <div class="small text-muted fw-semibold mb-2">Try asking:</div>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for q in suggestions[:4] %}
+                        <a href="/ask?q={{ q | urlencode }}" class="suggestion-pill py-1 px-3" style="font-size:0.75rem;">{{ q }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Quick Stats Strip -->
+<section class="stats-strip">
+    <div class="container">
+        <div class="row g-3">
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-landmark"></i></div>
+                    <div class="stat-value">1999</div>
+                    <div class="stat-label">Established (MVP Samaj)</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-award"></i></div>
+                    <div class="stat-value">NAAC A++</div>
+                    <div class="stat-label">2nd Cycle &middot; 5 NBA Prog.</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-building-columns"></i></div>
+                    <div class="stat-value">11 Depts</div>
+                    <div class="stat-label">UG, M.Tech, MBA &amp; Ph.D.</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-database"></i></div>
+                    <div class="stat-value">{{ vector_stats.chunk_count }}</div>
+                    <div class="stat-label">RAG Knowledge Chunks</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Why KBTCOE -->
+<section class="py-5 mt-3">
+    <div class="container">
+        <div class="text-center mb-5 reveal">
+            <span class="section-eyebrow">Excellence &amp; Innovation</span>
+            <h2 class="section-title">Why Choose KBTCOE?</h2>
+            <p class="text-muted mx-auto" style="max-width:640px;">Backed by Maratha Vidya Prasarak Samaj (founded 1914), combining academic autonomy with hands-on industry readiness.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4 reveal">
+                <div class="portal-card">
+                    <div class="icon-tile mb-3"><i class="fas fa-award"></i></div>
+                    <h5 class="fw-bold">Autonomous &amp; Accredited</h5>
+                    <p class="text-muted small mb-0">Autonomous status under SPPU with NAAC A++ accreditation (2nd cycle) and NBA accreditation across 5 engineering programmes.</p>
+                </div>
+            </div>
+            <div class="col-md-4 reveal">
+                <div class="portal-card">
+                    <div class="icon-tile mb-3"><i class="fas fa-flask"></i></div>
+                    <h5 class="fw-bold">Research &amp; Modern Labs</h5>
+                    <p class="text-muted small mb-0">Recognized Ph.D. research centres, Virtual Labs, high-speed 1.5 Gbps campus network, SAP Training Center, and Central Library.</p>
+                </div>
+            </div>
+            <div class="col-md-4 reveal">
+                <div class="portal-card">
+                    <div class="icon-tile mb-3"><i class="fas fa-briefcase"></i></div>
+                    <h5 class="fw-bold">Training &amp; Placements</h5>
+                    <p class="text-muted small mb-0">Dedicated in-house Training &amp; Placement Cell hosting GD halls, interview rooms, soft-skills training, and leading IT &amp; core recruiters.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Departments -->
+<section class="py-5 bg-subtle-blue">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4 reveal">
+            <div>
+                <span class="section-eyebrow">Academics</span>
+                <h2 class="section-title mb-0">Featured Departments</h2>
+            </div>
+            <a href="/departments" class="btn btn-outline-navy btn-sm">View All 11 Departments <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row g-4">
+            {% for dept in departments %}
+            <div class="col-md-6 col-lg-4 reveal">
+                <div class="portal-card d-flex flex-column">
+                    <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+                        <div class="icon-tile"><i class="fas {{ dept.icon }}"></i></div>
+                        {% if dept.nba %}<span class="badge badge-nba">NBA</span>{% endif %}
+                    </div>
+                    <h5 class="fw-bold">{{ dept.name }}</h5>
+                    <p class="text-muted small flex-grow-1">{{ dept.description }}</p>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <a href="/departments#{{ dept.slug }}" class="small fw-semibold text-decoration-none">Details →</a>
+                        <a href="/ask?mode=department&q={{ ('Tell me about ' ~ dept.name ~ ' department') | urlencode }}" class="small text-primary text-decoration-none">
+                            <i class="fas fa-robot me-1"></i>Ask AI
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Campus Facilities & Notices -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-7 reveal">
+                <div class="d-flex justify-content-between align-items-end mb-4">
+                    <div>
+                        <span class="section-eyebrow">Campus Life</span>
+                        <h2 class="section-title mb-0">Key Facilities</h2>
+                    </div>
+                    <a href="/facilities" class="small fw-semibold text-decoration-none">All Facilities →</a>
+                </div>
+                <div class="row g-3">
+                    {% for f in facilities %}
+                    <div class="col-sm-6">
+                        <div class="portal-card p-3">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <i class="fas {{ f.icon }} text-primary"></i>
+                                <h6 class="fw-bold mb-0">{{ f.title }}</h6>
+                            </div>
+                            <p class="small text-muted mb-0">{{ f.desc }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-lg-5 reveal">
+                <div class="d-flex justify-content-between align-items-end mb-4">
+                    <div>
+                        <span class="section-eyebrow">Updates</span>
+                        <h2 class="section-title mb-0">Official Notices</h2>
+                    </div>
+                    <a href="/activities" class="small fw-semibold text-decoration-none">View All →</a>
+                </div>
+                <div class="d-grid gap-3">
+                    {% for n in notices %}
+                    <div class="portal-card p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge badge-soft-blue">{{ n.category }}</span>
+                            <small class="text-muted">{{ n.published_label or 'Current' }}</small>
+                        </div>
+                        <h6 class="fw-bold mb-1">{{ n.title }}</h6>
+                        <p class="small text-muted mb-2">{{ n.summary }}</p>
+                        {% if n.source_url %}
+                        <a href="{{ n.source_url }}" target="_blank" rel="noopener" class="small fw-semibold text-decoration-none">
+                            Official Link <i class="fas fa-external-link-alt ms-1" style="font-size:0.65rem;"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Ask askKBT Feature CTA -->
+<section class="py-5 bg-subtle-blue">
+    <div class="container">
+        <div class="portal-card p-4 p-lg-5 reveal" style="background: linear-gradient(125deg, #0a1b33 0%, #0f294a 55%, #1e4d8c 100%); color:#fff; border:none; border-top:4px solid #d99b26;">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <span class="hero-badge mb-3"><i class="fas fa-microchip text-warning"></i> RAG + Vector Search + Multilingual + PDF Chat</span>
+                    <h2 class="fw-bold mb-2">Have a question about KBTCOE?</h2>
+                    <p class="text-white-50 mb-0">
+                        Chat with askKBT in <strong>English, मराठी, or हिंदी</strong>. Upload brochures or notices as PDFs, speak via microphone, listen to answers, and verify every reply with official source citations.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end d-flex flex-wrap gap-2 justify-content-lg-end">
+                    <a href="/ask" class="btn btn-gold btn-lg">Open AI Chat</a>
+                    <a href="/ask?mode=pdf" class="btn btn-hero-outline btn-lg">PDF Chat</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

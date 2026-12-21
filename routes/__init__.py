@@ -1,0 +1,1 @@
+# askKBT Flask blueprints package

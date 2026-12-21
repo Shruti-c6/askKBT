@@ -1,0 +1,10 @@
+.env
+data/.secret_key
+data/.initial_admin_credentials.txt
+data/askkbt.db
+data/vector_index/
+data/uploads/
+__pycache__/
+*.pyc
+venv/
+.venv/

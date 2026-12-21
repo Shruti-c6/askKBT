@@ -1,13 +1,27 @@
 {
     "name": "Maratha Vidya Prasarak Samaj's Karmaveer Adv. Baburao Ganpatrao Thakare College of Engineering",
     "shortName": "KBTCOE",
-    "location": "Udoji Maratha Boarding Campus, Near Pumping Station, Gangapur Road, Nashik",
+    "location": "Udoji Maratha Boarding Campus, Near Pumping Station, Gangapur Road, Nashik - 422013, Maharashtra",
     "affiliation": "Savitribai Phule Pune University",
     "status": "Autonomous Institute",
-    "courses": ["Computer Engineering", "Mechanical Engineering", "Electrical Engineering", "Civil Engineering", "Artificial Intelligence & Data Science"],
-    "contactEmail": "office@kbtcoe.org",
-    "contactPhone": "+91 253 2303515",
-    "establishedYear": "1983",
-    "website": "www.kbtcoe.org"
-  }
-  
+    "accreditation": "NAAC A++ (2nd Cycle), NBA Accredited (5 Programmes)",
+    "principal": "Dr. Satish R. Devane",
+    "courses": [
+        "Computer Engineering",
+        "Mechanical Engineering",
+        "Information Technology",
+        "Electronics & Telecommunication Engineering",
+        "Civil Engineering",
+        "Artificial Intelligence & Data Science",
+        "Electrical Engineering",
+        "Instrumentation & Control Engineering",
+        "Automation & Robotics",
+        "Master of Business Administration (MBA)"
+    ],
+    "contactEmail": "principal@kbtcoe.org",
+    "contactPhone": "0253-2571439 / 0253-2582891",
+    "fax": "0253-2317016",
+    "establishedYear": "1999",
+    "website": "https://kbtcoe.org/",
+    "note": "Updated with verified facts from https://kbtcoe.org/. Previous file listed 1983 and office@kbtcoe.org / +91 253 2303515."
+}

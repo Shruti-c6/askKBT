@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}About KBTCOE | askKBT{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+    <div class="container">
+        <span class="hero-badge mb-2">Established {{ institution.established }}</span>
+        <h1 class="fw-bold mb-2">About KBTCOE</h1>
+        <p class="mb-0" style="max-width:740px;">{{ institution.name }}</p>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <img src="{{ url_for('static', filename='images/about.jpg') }}" alt="KBTCOE Nashik Aerial Campus View" class="img-fluid rounded-4 shadow w-100" style="max-height:380px;object-fit:cover;">
+                <div class="small text-muted mt-2 text-center">KBTCOE Campus Courtyard, Gangapur Road, Nashik</div>
+            </div>
+            <div class="col-lg-6">
+                <span class="section-eyebrow">History &amp; Standing</span>
+                <h2 class="section-title mb-3">Engineering Excellence for the Common Masses</h2>
+                <p class="text-secondary">
+                    Established in <strong>{{ institution.established }}</strong> by <strong>{{ institution.parent_trust }}</strong>, KBTCOE is an <strong>{{ institution.status }}</strong> permanently affiliated to <strong>{{ institution.affiliation }}</strong> and approved by <strong>{{ institution.approval }}</strong>.
+                </p>
+                <p class="text-secondary">
+                    The institute holds <strong>{{ institution.naac }}</strong> accreditation and <strong>{{ institution.nba }}</strong> across Mechanical, Computer, Instrumentation &amp; Control, Civil, and Information Technology engineering programmes.
+                </p>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <a href="{{ institution.sources.about }}" target="_blank" rel="noopener" class="btn btn-outline-navy btn-sm">Official About Page ↗</a>
+                    <a href="/ask?q={{ 'Tell me about KBTCOE history and accreditations' | urlencode }}" class="btn btn-navy btn-sm"><i class="fas fa-robot me-1"></i>Ask AI</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mt-4">
+            <div class="col-md-6">
+                <div class="portal-card h-100">
+                    <div class="icon-tile mb-3"><i class="fas fa-eye"></i></div>
+                    <h4 class="fw-bold">Vision</h4>
+                    <p class="text-secondary mb-3">{{ institution.vision }}</p>
+                    <a href="{{ institution.sources.vision }}" target="_blank" rel="noopener" class="small text-decoration-none">Source: kbtcoe.org/vision-and-mission/ ↗</a>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="portal-card h-100">
+                    <div class="icon-tile mb-3"><i class="fas fa-bullseye"></i></div>
+                    <h4 class="fw-bold">Mission</h4>
+                    <p class="text-secondary mb-3">{{ institution.mission }}</p>
+                    <a href="{{ institution.sources.vision }}" target="_blank" rel="noopener" class="small text-decoration-none">Source: kbtcoe.org/vision-and-mission/ ↗</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="portal-card mt-4 p-4 bg-subtle-blue border-primary border-opacity-25">
+            <div class="row align-items-center g-3">
+                <div class="col-md-8">
+                    <span class="badge badge-soft-blue mb-2">Principal's Desk</span>
+                    <h3 class="fw-bold mb-1">{{ institution.principal }}</h3>
+                    <div class="text-muted small mb-2">{{ institution.principal_qual }} &middot; <a href="mailto:{{ institution.principal_email }}">{{ institution.principal_email }}</a></div>
+                    <p class="text-secondary mb-0">Leading KBTCOE's autonomous academic vision focused on quality, discipline, innovation, patents, industry collaboration, and holistic student development.</p>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <a href="{{ institution.sources.principal }}" target="_blank" rel="noopener" class="btn btn-navy">Read Principal's Message ↗</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

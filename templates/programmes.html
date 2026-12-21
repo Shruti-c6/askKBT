@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Academic Programmes | KBTCOE — askKBT{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+    <div class="container">
+        <span class="hero-badge mb-2">SPPU Affiliated &middot; Autonomous</span>
+        <h1 class="fw-bold mb-2">Academic Programmes</h1>
+        <p class="mb-0">Undergraduate (B.Tech), Postgraduate (M.Tech &amp; MBA), and Doctoral (Ph.D.) programmes offered at KBTCOE.</p>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="portal-card h-100">
+                    <span class="section-eyebrow">Undergraduate (UG)</span>
+                    <h4 class="fw-bold mb-3">B.Tech / B.E. Programmes</h4>
+                    <ul class="list-group list-group-flush">
+                        {% for item in programmes.ug %}
+                        <li class="list-group-item px-0 d-flex align-items-center gap-2">
+                            <i class="fas fa-check-circle text-primary"></i>
+                            <span>{{ item }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="portal-card h-100">
+                    <span class="section-eyebrow">Postgraduate (PG)</span>
+                    <h4 class="fw-bold mb-3">M.Tech &amp; MBA</h4>
+                    <div class="d-grid gap-2">
+                        {% for item in programmes.pg %}
+                        <a href="{{ item.url }}" target="_blank" rel="noopener" class="p-3 rounded-3 bg-subtle-blue text-decoration-none text-dark d-flex justify-content-between align-items-center">
+                            <span class="fw-medium small">{{ item.name }}</span>
+                            <i class="fas fa-external-link-alt text-primary small"></i>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3">
+                <div class="portal-card h-100">
+                    <span class="section-eyebrow">Doctoral</span>
+                    <h4 class="fw-bold mb-3">Ph.D. Research Centres</h4>
+                    <div class="d-grid gap-2 mb-3">
+                        {% for item in programmes.phd %}
+                        <a href="{{ item.url }}" target="_blank" rel="noopener" class="p-3 rounded-3 border text-decoration-none text-dark small fw-medium">
+                            {{ item.name }} ↗
+                        </a>
+                        {% endfor %}
+                    </div>
+                    <p class="small text-muted mb-0">Check official SPPU PET / seat notifications on <a href="https://kbtcoe.org/phd-admission/" target="_blank" rel="noopener">kbtcoe.org/phd-admission/</a>.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
